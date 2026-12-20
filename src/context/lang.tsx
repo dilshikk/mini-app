@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { translate, type Lang, type TKey } from '@/lib/i18n';
+import { pickLang, translate, type Lang, type TKey } from '@/lib/i18n';
 import { getWebApp } from '@/lib/telegram';
 
 type LangContextValue = {
@@ -10,24 +10,41 @@ type LangContextValue = {
 };
 
 const LangContext = createContext<LangContextValue | null>(null);
-const STORAGE_KEY = 'unicom-lang';
+const STORAGE_KEY = 'mado-lang';
+
+function readSaved(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  // Сервер всегда рендерит 'ru', выбор пользователя читаем после гидратации
+  // Сервер всегда рендерит 'ru', язык гостя читаем после гидратации
   const [lang, setLangState] = useState<Lang>('ru');
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'ru' || saved === 'uz') {
-      setLangState(saved);
-      return;
-    }
-    if (getWebApp()?.initDataUnsafe.user?.language_code === 'uz') setLangState('uz');
+    setLangState(
+      pickLang({
+        query: new URLSearchParams(window.location.search).get('lang'),
+        saved: readSaved(),
+        telegram: getWebApp()?.initDataUnsafe?.user?.language_code,
+      }),
+    );
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // приватный режим: выбор действует до закрытия
+    }
   }, []);
 
   const value = useMemo<LangContextValue>(

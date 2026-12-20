@@ -1,368 +1,105 @@
-export type Lang = 'ru' | 'uz';
+/** Языки мини-приложения — те же, что на сайте mado.uz. */
+export const LANGS = ['ru', 'uz', 'en', 'tr'] as const;
+export type Lang = (typeof LANGS)[number];
 export type L10n = Record<Lang, string>;
 
+type Row = readonly [ru: string, uz: string, en: string, tr: string];
+
 const d = {
-  home: ['Главная', 'Bosh sahifa'],
-  search: ['Поиск', 'Qidiruv'],
-  back: ['Назад', 'Orqaga'],
-  search_placeholder: ['Поиск товаров...', 'Mahsulotlarni qidirish...'],
-  search_btn: ['Искать', 'Qidirish'],
-  all: ['Все', 'Hammasi'],
-  sale: ['Акции и скидки', 'Aksiyalar va chegirmalar'],
-  popular: ['Популярное', 'Mashhur'],
-  bestsellers: ['Хиты продаж', 'Eng ko‘p sotilganlar'],
-  catalog: ['Каталог', 'Katalog'],
-  categories: ['Категории', 'Kategoriyalar'],
-  see_all: ['Все товары', 'Barchasi'],
-  per_pack: ['За упаковку', 'Qadoq uchun'],
-  pcs: ['шт', 'dona'],
-  in_stock: ['В наличии', 'Mavjud'],
-  out_of_stock: ['Нет в наличии', 'Mavjud emas'],
-  sum: ['сум', 'so‘m'],
-  volume: ['Объём', 'Hajmi'],
-  in_pack: ['В упаковке', 'Qadoqda'],
-  amount: ['Сумма', 'Summa'],
-  unit_price: ['Цена за штуку', 'Dona narxi'],
-  description: ['Описание', 'Tavsif'],
-  related: ['Похожие товары', 'O‘xshash mahsulotlar'],
-  order_via_bot: ['Заказать через бот', 'Bot orqali buyurtma berish'],
-  order_hint: [
-    'Корзина и оформление заказа появятся в следующем обновлении. Пока напишите нам в бот.',
-    'Savat va buyurtma berish keyingi yangilanishda paydo bo‘ladi. Hozircha botga yozing.',
+  home: ['Главная', 'Bosh sahifa', 'Home', 'Ana sayfa'],
+  search: ['Поиск', 'Qidiruv', 'Search', 'Ara'],
+  back: ['Назад', 'Orqaga', 'Back', 'Geri'],
+  search_placeholder: ['Поиск блюд...', 'Taomlarni qidirish...', 'Search dishes...', 'Yemek ara...'],
+  search_btn: ['Искать', 'Qidirish', 'Search', 'Ara'],
+  all: ['Все', 'Hammasi', 'All', 'Tümü'],
+  menu: ['Меню', 'Menyu', 'Menu', 'Menü'],
+  categories: ['Категории', 'Kategoriyalar', 'Categories', 'Kategoriler'],
+  other: ['Другое', 'Boshqa', 'Other', 'Diğer'],
+  see_all: ['Всё меню', 'Butun menyu', 'Full menu', 'Tüm menü'],
+  signature: ['Фирменное', 'Firmaviy', 'Signature', 'Özel'],
+  signature_title: ['Фирменные блюда', 'Firmaviy taomlar', 'Signature dishes', 'Özel lezzetler'],
+  new: ['Новинка', 'Yangi', 'New', 'Yeni'],
+  new_title: ['Новинки', 'Yangiliklar', 'New on the menu', 'Menüde yeni'],
+  vegetarian: ['Вегетарианское', 'Vegetarian', 'Vegetarian', 'Vejetaryen'],
+  spicy: ['Острое', 'Achchiq', 'Spicy', 'Acı'],
+  sum: ['сум', 'so‘m', 'UZS', 'UZS'],
+  description: ['Описание', 'Tavsif', 'Description', 'Açıklama'],
+  related: ['Ещё в этой категории', 'Shu kategoriyada yana', 'More in this category', 'Bu kategoride daha fazla'],
+  empty_list: ['Здесь пока нет блюд', 'Bu yerda hozircha taom yo‘q', 'No dishes here yet', 'Burada henüz yemek yok'],
+  empty_list_hint: [
+    'Загляните в другие категории.',
+    'Boshqa kategoriyalarni ko‘ring.',
+    'Take a look at other categories.',
+    'Diğer kategorilere göz atın.',
   ],
-  empty_list: ['Здесь пока нет товаров', 'Bu yerda hozircha mahsulot yo‘q'],
-  empty_list_hint: ['Загляните в другие категории.', 'Boshqa kategoriyalarni ko‘ring.'],
-  go_catalog: ['Перейти в каталог', 'Katalogga o‘tish'],
-  search_results: ['Результаты поиска', 'Qidiruv natijalari'],
-  search_hint: ['Введите название товара, например «стакан» или «контейнер».', 'Mahsulot nomini kiriting, masalan «stakan» yoki «konteyner».'],
-  nothing_found: ['Ничего не найдено', 'Hech narsa topilmadi'],
-  nothing_found_hint: ['Проверьте написание или поищите в каталоге.', 'Yozilishini tekshiring yoki katalogdan qidiring.'],
-  open_in_telegram: ['Откройте магазин через Telegram-бота', 'Do‘konni Telegram bot orqali oching'],
-  open_in_telegram_hint: [
-    'Это приложение работает внутри Telegram. Нажмите кнопку «Магазин» в боте.',
-    'Bu ilova Telegram ichida ishlaydi. Botdagi «Do‘kon» tugmasini bosing.',
+  go_menu: ['Открыть меню', 'Menyuni ochish', 'Open the menu', 'Menüyü aç'],
+  search_results: ['Результаты поиска', 'Qidiruv natijalari', 'Search results', 'Arama sonuçları'],
+  search_hint: [
+    'Введите название блюда, например «плов» или «чизкейк».',
+    'Taom nomini kiriting, masalan «palov» yoki «chizkeyk».',
+    'Type a dish name, for example “plov” or “cheesecake”.',
+    'Bir yemek adı yazın, örneğin “pilav” veya “cheesecake”.',
   ],
-  open_bot: ['Открыть бота', 'Botni ochish'],
-  tez_kicker: ['TEZ VA OSON BUYURTMA', 'TEZ VA OSON BUYURTMA'],
-  tez_sub: ['Стаканы для прохладительных напитков', 'Salqin ichimliklar uchun stakanlar'],
-
-  // Корзина и избранное
-  cart: ['Корзина', 'Savat'],
-  favorites: ['Избранное', 'Sevimlilar'],
-  add_to_cart: ['В корзину', 'Savatga'],
-  added_to_cart: ['Добавлено в корзину', 'Savatga qo‘shildi'],
-  fav_added: ['В избранном', 'Sevimlilarda'],
-  fav_removed: ['Удалено из избранного', 'Sevimlilardan olib tashlandi'],
-  max_stock: ['Больше нет в наличии', 'Boshqa mavjud emas'],
-  in_cart: ['В корзине', 'Savatda'],
-  go_cart: ['Перейти', 'O‘tish'],
-  packs: ['уп.', 'qadoq'],
-  total: ['Итого', 'Jami'],
-  cart_empty: ['Корзина пуста', 'Savat bo‘sh'],
-  cart_empty_hint: ['Добавьте товары из каталога — это займёт минуту.', 'Katalogdan mahsulot qo‘shing — bir daqiqa vaqt oladi.'],
-  fav_empty: ['В избранном пусто', 'Sevimlilar bo‘sh'],
-  fav_empty_hint: ['Нажмите на сердечко у товара, чтобы сохранить его здесь.', 'Mahsulotni saqlash uchun yurakchani bosing.'],
-  remove: ['Удалить', 'O‘chirish'],
-  clear_cart: ['Очистить корзину', 'Savatni tozalash'],
-  qty_less: ['Меньше', 'Kamroq'],
-  qty_more: ['Больше', 'Ko‘proq'],
-
-  // Оформление заказа
-  checkout: ['Оформление заказа', 'Buyurtmani rasmiylashtirish'],
-  your_name: ['Ваше имя', 'Ismingiz'],
-  name_placeholder: ['Алишер', 'Alisher'],
-  phone: ['Телефон', 'Telefon'],
-  address: ['Адрес доставки', 'Yetkazib berish manzili'],
-  address_placeholder: ['Ташкент, Чиланзар, 9 квартал, дом 12', 'Toshkent, Chilonzor, 9-kvartal, 12-uy'],
-  comment: ['Комментарий', 'Izoh'],
-  comment_placeholder: ['Удобное время доставки, ориентир', 'Qulay yetkazish vaqti, mo‘ljal'],
-  send_order: ['Отправить заказ', 'Buyurtmani yuborish'],
-  delivery_hint: ['Менеджер свяжется с вами для подтверждения заказа и доставки.', 'Menejer buyurtma va yetkazib berishni tasdiqlash uchun siz bilan bog‘lanadi.'],
-  delivery_type: ['Где заберёте?', 'Qayerdan olasiz?'],
-  pickup: ['Самовывоз', 'Olib ketish'],
-  delivery: ['Доставка', 'Yetkazib berish'],
-  pickup_address: ['Адрес самовывоза', 'Olib ketish manzili'],
-  pickup_hint: [
-    'Менеджер подтвердит заказ и сообщит, когда его можно забрать.',
-    'Menejer buyurtmani tasdiqlaydi va qachon olib ketish mumkinligini aytadi.',
+  nothing_found: ['Ничего не найдено', 'Hech narsa topilmadi', 'Nothing found', 'Sonuç bulunamadı'],
+  nothing_found_hint: [
+    'Проверьте написание или посмотрите меню целиком.',
+    'Yozilishini tekshiring yoki butun menyuni ko‘ring.',
+    'Check the spelling or browse the full menu.',
+    'Yazımı kontrol edin veya tüm menüye göz atın.',
   ],
-  delivery_option: ['Вариант доставки', 'Yetkazish turi'],
-  delivery_fee: ['Доставка', 'Yetkazish'],
-  items_total: ['Товары', 'Mahsulotlar'],
-  free: ['Бесплатно', 'Bepul'],
-  your_order: ['Ваш заказ', 'Buyurtmangiz'],
-  err_delivery_option: ['Выберите вариант доставки', 'Yetkazish turini tanlang'],
-  err_name: ['Укажите имя', 'Ismingizni kiriting'],
-  err_phone: ['Номер в формате +998 90 123 45 67', 'Raqam +998 90 123 45 67 formatida'],
-  err_address: ['Укажите адрес', 'Manzilni kiriting'],
-  err_stock: ['Наличие изменилось. Проверьте корзину.', 'Mavjudlik o‘zgardi. Savatni tekshiring.'],
-  error_generic: ['Ошибка. Попробуйте ещё раз', 'Xatolik. Qaytadan urinib ko‘ring'],
-  order_sent: ['Заказ отправлен', 'Buyurtma yuborildi'],
-  order_number: ['Номер заказа', 'Buyurtma raqami'],
-  order_sent_hint: ['Подтверждение придёт в чат с ботом. Менеджер скоро свяжется с вами.', 'Tasdiqlash bot chatiga keladi. Menejer tez orada siz bilan bog‘lanadi.'],
-  ask_bot: ['Задать вопрос в боте', 'Botda savol berish'],
-
-  // Оплата (задача #40)
-  payment: ['Оплата', 'To‘lov'],
-  pay_cash: ['Наличными', 'Naqd pul'],
-  pay_card_transfer: ['Перевод на карту', 'Kartaga o‘tkazma'],
-  pay_cash_hint: ['Оплата при получении заказа', 'Buyurtmani olishda to‘lanadi'],
-  pay_card_transfer_hint: ['Переведите сумму и прикрепите скриншот чека', 'Summani o‘tkazing va chek skrinshotini biriktiring'],
-  card_number: ['Номер карты', 'Karta raqami'],
-  card_holder: ['Получатель', 'Qabul qiluvchi'],
-  amount_to_transfer: ['Сумма к переводу', 'O‘tkazma summasi'],
-  transfer_hint: [
-    'Переведите точную сумму, затем прикрепите скриншот чека. Менеджер проверит поступление.',
-    'Aniq summani o‘tkazing, so‘ng chek skrinshotini biriktiring. Menejer tushumni tekshiradi.',
+  load_error: ['Не удалось загрузить меню', 'Menyuni yuklab bo‘lmadi', 'Could not load the menu', 'Menü yüklenemedi'],
+  retry: ['Повторить', 'Qayta urinish', 'Try again', 'Tekrar dene'],
+  page_not_found: ['Страница не найдена', 'Sahifa topilmadi', 'Page not found', 'Sayfa bulunamadı'],
+  dish_not_found: ['Блюдо не найдено', 'Taom topilmadi', 'Dish not found', 'Yemek bulunamadı'],
+  dish_not_found_hint: [
+    'Возможно, его убрали из меню.',
+    'Ehtimol, u menyudan olib tashlangan.',
+    'It may have been removed from the menu.',
+    'Menüden kaldırılmış olabilir.',
   ],
-  copy: ['Копировать', 'Nusxalash'],
-  copied: ['Номер скопирован', 'Raqam nusxalandi'],
-  receipt: ['Чек', 'Chek'],
-  attach_receipt: ['Прикрепить чек', 'Chekni biriktirish'],
-  remove_receipt: ['Убрать чек', 'Chekni olib tashlash'],
-  err_receipt: ['Прикрепите скриншот чека', 'Chek skrinshotini biriktiring'],
-  pay_status_pending: ['Ожидает оплаты', 'To‘lov kutilmoqda'],
-  pay_status_receipt_sent: ['Чек на проверке', 'Chek tekshirilmoqda'],
-  pay_status_paid: ['Оплачен', 'To‘langan'],
-  pay_status_rejected: ['Оплата не найдена', 'To‘lov topilmadi'],
-  pay_to_paid: ['Оплата получена', 'To‘lov qabul qilindi'],
-  pay_to_rejected: ['Оплата не найдена', 'To‘lov topilmadi'],
-  payment_changed: ['Статус оплаты изменён', 'To‘lov holati o‘zgartirildi'],
-  payment_changed_notified: ['Статус оплаты изменён, покупатель получил сообщение', 'To‘lov holati o‘zgartirildi, xaridorga xabar yuborildi'],
-  payment_changed_not_notified: [
-    'Статус оплаты изменён, но сообщение не дошло — позвоните покупателю',
-    'To‘lov holati o‘zgartirildi, lekin xabar yetmadi — xaridorga qo‘ng‘iroq qiling',
-  ],
-
-  // Онлайн-оплата Payme и Click (задача #41)
-  pay_payme: ['Payme', 'Payme'],
-  pay_click: ['Click', 'Click'],
-  pay_payme_hint: ['Онлайн картой Uzcard или Humo через Payme', 'Payme orqali Uzcard yoki Humo kartasi bilan onlayn'],
-  pay_click_hint: ['Онлайн картой Uzcard или Humo через Click', 'Click orqali Uzcard yoki Humo kartasi bilan onlayn'],
-  pay_online_note: [
-    'После отправки заказа откроется страница оплаты. Оплату можно завершить и позже — из заказа в профиле.',
-    'Buyurtma yuborilgach, to‘lov sahifasi ochiladi. To‘lovni keyinroq ham profildagi buyurtmadan amalga oshirish mumkin.',
-  ],
-  pay_now: ['Оплатить', 'To‘lash'],
-  order_sent_pay_hint: [
-    'Осталось оплатить заказ. Когда оплата пройдёт, бот пришлёт подтверждение.',
-    'Buyurtmani to‘lash qoldi. To‘lov o‘tgach, bot tasdiqlash yuboradi.',
-  ],
-  order_pay_hint: ['Заказ ждёт оплаты. Нажмите кнопку, чтобы оплатить онлайн.', 'Buyurtma to‘lovni kutmoqda. Onlayn to‘lash uchun tugmani bosing.'],
-  pay_online_admin_hint: [
-    'Онлайн-оплату отмечает платёжная система автоматически. Отмечайте вручную, только если покупатель заплатил другим способом.',
-    'Onlayn to‘lovni to‘lov tizimi avtomatik belgilaydi. Faqat xaridor boshqa usulda to‘lagan bo‘lsa, qo‘lda belgilang.',
-  ],
-
-  // Промокоды (задача #39)
-  promo_code: ['Промокод', 'Promokod'],
-  promo_placeholder: ['Введите промокод', 'Promokodni kiriting'],
-  promo_apply: ['Применить', 'Qo‘llash'],
-  promo_applied: ['Промокод применён', 'Promokod qo‘llandi'],
-  promo_remove: ['Убрать промокод', 'Promokodni olib tashlash'],
-  discount: ['Скидка', 'Chegirma'],
-  promo_not_found: ['Промокод не найден', 'Promokod topilmadi'],
-  promo_expired: ['Срок действия промокода истёк', 'Promokod muddati tugagan'],
-  promo_exhausted: ['Промокод больше не действует: лимит исчерпан', 'Promokod endi amal qilmaydi: limit tugagan'],
-  promo_min_total: ['Сумма товаров меньше минимальной для промокода', 'Mahsulotlar summasi promokod uchun minimaldan kam'],
-
-  // Профиль и история заказов
-  profile: ['Профиль', 'Profil'],
-  guest: ['Покупатель', 'Xaridor'],
-  my_orders: ['Мои заказы', 'Buyurtmalarim'],
-  orders_empty: ['Заказов пока нет', 'Hozircha buyurtmalar yo‘q'],
-  orders_empty_hint: ['Оформите первый заказ — он появится здесь.', 'Birinchi buyurtmani bering — u shu yerda paydo bo‘ladi.'],
-  contacts_hint: ['Добавьте телефон и адрес — они подставятся при заказе.', 'Telefon va manzilni qo‘shing — buyurtmada avtomatik qo‘yiladi.'],
-  profile_tg_hint: ['Профиль и заказы доступны только в мини-приложении Telegram.', 'Profil va buyurtmalar faqat Telegram mini-ilovasida mavjud.'],
-  load_error: ['Не удалось загрузить данные', 'Ma’lumotlarni yuklab bo‘lmadi'],
-  retry: ['Повторить', 'Qayta urinish'],
-  order: ['Заказ', 'Buyurtma'],
-  order_not_found: ['Заказ не найден', 'Buyurtma topilmadi'],
-  order_not_found_hint: ['Проверьте номер или откройте список своих заказов.', 'Raqamni tekshiring yoki buyurtmalar ro‘yxatini oching.'],
-  reorder: ['Повторить заказ', 'Buyurtmani takrorlash'],
-  reorder_done: ['Товары добавлены в корзину', 'Mahsulotlar savatga qo‘shildi'],
-  reorder_partial: ['Добавлено, но часть товаров закончилась', 'Qo‘shildi, lekin ayrim mahsulotlar tugagan'],
-  reorder_none: ['Этих товаров сейчас нет в наличии', 'Bu mahsulotlar hozir mavjud emas'],
-  status_new: ['Новый', 'Yangi'],
-  status_confirmed: ['Подтверждён', 'Tasdiqlandi'],
-  status_delivering: ['Доставляется', 'Yetkazilmoqda'],
-  status_done: ['Выполнен', 'Bajarildi'],
-  status_cancelled: ['Отменён', 'Bekor qilindi'],
-
-  // Редактирование профиля
-  edit_profile: ['Мои данные', 'Ma’lumotlarim'],
-  phone_hint: ['Необязательно. Менеджер позвонит по этому номеру.', 'Ixtiyoriy. Menejer shu raqamga qo‘ng‘iroq qiladi.'],
-  language: ['Язык', 'Til'],
-  lang_hint: ['На этом языке бот присылает сообщения о заказах.', 'Bot buyurtmalar haqidagi xabarlarni shu tilda yuboradi.'],
-  profile_saved: ['Данные сохранены', 'Ma’lumotlar saqlandi'],
-  err_too_long: ['Слишком длинно', 'Juda uzun'],
-  err_lang: ['Выберите язык', 'Tilni tanlang'],
-
-  // Чат поддержки
-  support: ['Поддержка', 'Yordam'],
-  support_hint: ['Вопросы о заказе, доставке и товарах', 'Buyurtma, yetkazish va mahsulotlar haqida savollar'],
-  support_empty: ['Напишите нам', 'Bizga yozing'],
-  support_empty_hint: [
-    'Менеджер ответит здесь и пришлёт уведомление в бот. Обычно отвечаем в течение часа.',
-    'Menejer shu yerda javob beradi va botga xabar yuboradi. Odatda bir soat ichida javob beramiz.',
-  ],
-  support_tg_hint: ['Чат поддержки доступен только в мини-приложении Telegram.', 'Yordam chati faqat Telegram mini-ilovasida mavjud.'],
-  message_placeholder: ['Сообщение…', 'Xabar…'],
-  send: ['Отправить', 'Yuborish'],
-  message_sent: ['Сообщение отправлено', 'Xabar yuborildi'],
-  err_rate_limit: ['Слишком много сообщений. Подождите несколько минут.', 'Juda ko‘p xabar. Bir necha daqiqa kuting.'],
-  photo: ['Фото', 'Rasm'],
-  attach_photo: ['Прикрепить фото', 'Rasm biriktirish'],
-  remove_photo: ['Убрать фото', 'Rasmni olib tashlash'],
-  err_photo: ['Не удалось открыть фото. Выберите другое.', 'Rasmni ochib bo‘lmadi. Boshqasini tanlang.'],
-  photo_unavailable: ['Фото недоступно', 'Rasm mavjud emas'],
-
-  // Админка
-  admin: ['Админ-панель', 'Admin panel'],
-  admin_hint: ['Заказы, цены, остатки, промокоды и поддержка', 'Buyurtmalar, narxlar, qoldiqlar, promokodlar va yordam'],
-  admin_orders: ['Заказы', 'Buyurtmalar'],
-  admin_products: ['Товары', 'Mahsulotlar'],
-  admin_forbidden: ['Нет доступа', 'Ruxsat yo‘q'],
-  admin_forbidden_hint: [
-    'Админка доступна только сотрудникам. Попросите владельца добавить ваш Telegram ID в ADMIN_IDS.',
-    'Admin panel faqat xodimlar uchun. Egasidan Telegram ID raqamingizni ADMIN_IDS ga qo‘shishni so‘rang.',
-  ],
-  admin_your_id: ['Ваш Telegram ID', 'Telegram ID raqamingiz'],
-  admin_orders_empty: ['Заказов нет', 'Buyurtmalar yo‘q'],
-  admin_orders_empty_hint: ['Здесь появятся заказы с выбранным статусом.', 'Tanlangan holatdagi buyurtmalar shu yerda paydo bo‘ladi.'],
-  admin_phone_search: ['Поиск по телефону', 'Telefon bo‘yicha qidirish'],
-  admin_phone_search_empty_hint: [
-    'Нет заказов с таким номером. Проверьте цифры или выберите другой статус.',
-    'Bunday raqamli buyurtmalar yo‘q. Raqamni tekshiring yoki boshqa holatni tanlang.',
-  ],
-  clear_search: ['Очистить поиск', 'Qidiruvni tozalash'],
-  load_more: ['Показать ещё', 'Yana ko‘rsatish'],
-  customer: ['Покупатель', 'Xaridor'],
-  call: ['Позвонить', 'Qo‘ng‘iroq qilish'],
-  write_tg: ['Написать', 'Yozish'],
-  status_to_confirmed: ['Подтвердить заказ', 'Buyurtmani tasdiqlash'],
-  status_to_delivering: ['Передать в доставку', 'Yetkazishga berish'],
-  status_to_done: ['Отметить выполненным', 'Bajarildi deb belgilash'],
-  status_to_cancelled: ['Отменить заказ', 'Buyurtmani bekor qilish'],
-  cancel_confirm: ['Нажмите ещё раз, чтобы отменить', 'Bekor qilish uchun yana bosing'],
-  order_closed: ['Заказ закрыт, статус больше не меняется', 'Buyurtma yopilgan, holat endi o‘zgarmaydi'],
-  status_changed: ['Статус изменён', 'Holat o‘zgartirildi'],
-  status_changed_notified: ['Статус изменён, покупатель получил сообщение', 'Holat o‘zgartirildi, xaridorga xabar yuborildi'],
-  status_changed_not_notified: [
-    'Статус изменён, но сообщение не дошло — позвоните покупателю',
-    'Holat o‘zgartirildi, lekin xabar yetmadi — xaridorga qo‘ng‘iroq qiling',
-  ],
-  status_conflict: ['Статус уже изменили. Данные обновлены.', 'Holat allaqachon o‘zgargan. Ma’lumotlar yangilandi.'],
-  price: ['Цена за упаковку, сум', 'Qadoq narxi, so‘m'],
-  old_price: ['Старая цена, сум', 'Eski narx, so‘m'],
-  old_price_hint: [
-    'Необязательно. Показывается зачёркнутой, товар попадает в «Акции».',
-    'Ixtiyoriy. Chizilgan holda ko‘rsatiladi, mahsulot «Aksiyalar»ga tushadi.',
-  ],
-  stock_pcs: ['Остаток, шт', 'Qoldiq, dona'],
-  save: ['Сохранить', 'Saqlash'],
-  cancel: ['Отмена', 'Bekor qilish'],
-  reset: ['Как в каталоге', 'Katalogdagidek'],
-  saved: ['Сохранено', 'Saqlandi'],
-  edited: ['Изменено', 'O‘zgartirilgan'],
-  err_price: ['Цена — целое число больше нуля', 'Narx noldan katta butun son bo‘lishi kerak'],
-  err_old_price: ['Старая цена должна быть больше новой', 'Eski narx yangisidan katta bo‘lishi kerak'],
-  // Отдельный ключ: err_stock — сообщение покупателю об устаревшей корзине
-  err_stock_value: ['Остаток — целое число от 0', 'Qoldiq 0 dan boshlab butun son'],
-
-  // Админка: фото товара (задача #53)
-  product_photo: ['Фото товара', 'Mahsulot rasmi'],
-  upload_photo: ['📷 Загрузить фото', '📷 Rasm yuklash'],
-  replace_photo: ['📷 Заменить фото', '📷 Rasmni almashtirish'],
-  delete_photo: ['Удалить фото', 'Rasmni o‘chirish'],
-  delete_photo_confirm: [
-    'Удалить фото? В магазине снова будет иллюстрация.',
-    'Rasm o‘chirilsinmi? Do‘konda yana illyustratsiya ko‘rinadi.',
-  ],
-  photo_saved: ['Фото сохранено', 'Rasm saqlandi'],
-  photo_deleted: ['Фото удалено', 'Rasm o‘chirildi'],
-  photo_hint: [
-    'Квадрат по центру, светлый фон. Фото сжимается автоматически.',
-    'Markazdan kvadrat, och fon. Rasm avtomatik siqiladi.',
-  ],
-  err_photo_not_image: ['Этот файл не картинка. Выберите фото.', 'Bu fayl rasm emas. Rasm tanlang.'],
-  err_photo_too_large: ['Фото слишком большое. Выберите другое.', 'Rasm juda katta. Boshqasini tanlang.'],
-  err_network: ['Нет сети. Проверьте интернет и попробуйте ещё раз.', 'Tarmoq yo‘q. Internetni tekshirib, qaytadan urinib ko‘ring.'],
-  err_photos_not_configured: [
-    'Загрузка фото не настроена на сервере (BOT_TOKEN, ADMIN_CHAT_ID).',
-    'Serverda rasm yuklash sozlanmagan (BOT_TOKEN, ADMIN_CHAT_ID).',
-  ],
-
-  admin_support: ['Поддержка', 'Yordam'],
-  admin_support_empty: ['Сообщений нет', 'Xabarlar yo‘q'],
-  admin_support_empty_hint: [
-    'Здесь появятся переписки, когда покупатели напишут в поддержку.',
-    'Xaridorlar yordamga yozganda yozishmalar shu yerda paydo bo‘ladi.',
-  ],
-  admin_chat_empty: ['Переписки пока нет', 'Hozircha yozishma yo‘q'],
-  admin_chat_empty_hint: ['Напишите первым — покупатель получит сообщение в бот.', 'Birinchi bo‘lib yozing — xaridor botga xabar oladi.'],
-  customer_not_found: ['Покупатель не найден', 'Xaridor topilmadi'],
-  you: ['Вы', 'Siz'],
-  reply_notified: ['Ответ отправлен, покупатель получил уведомление', 'Javob yuborildi, xaridor xabar oldi'],
-  reply_not_notified: [
-    'Ответ сохранён, но уведомление в бот не дошло',
-    'Javob saqlandi, lekin bot xabari yetmadi',
-  ],
-
-  // Админка: промокоды (задача #39)
-  admin_promos: ['Промокоды', 'Promokodlar'],
-  promo_new: ['Новый промокод', 'Yangi promokod'],
-  promo_empty: ['Промокодов пока нет', 'Hozircha promokodlar yo‘q'],
-  promo_empty_hint: [
-    'Создайте первый промокод — покупатели введут его при оформлении заказа.',
-    'Birinchi promokodni yarating — xaridorlar uni buyurtma berishda kiritadi.',
-  ],
-  promo_type: ['Тип скидки', 'Chegirma turi'],
-  promo_type_percent: ['Процент', 'Foiz'],
-  promo_type_fixed: ['Сумма', 'Summa'],
-  promo_value_percent: ['Скидка, %', 'Chegirma, %'],
-  promo_value_fixed: ['Скидка, сум', 'Chegirma, so‘m'],
-  promo_min_total_label: ['Минимальная сумма товаров, сум', 'Mahsulotlarning minimal summasi, so‘m'],
-  promo_expires: ['Действует до', 'Amal qilish muddati'],
-  promo_limit: ['Лимит использований', 'Foydalanish limiti'],
-  promo_editor_hint: [
-    'Пустые поля — без ограничений. Скидка действует только на товары, доставка оплачивается полностью.',
-    'Bo‘sh maydonlar — cheklovsiz. Chegirma faqat mahsulotlarga amal qiladi, yetkazish to‘liq to‘lanadi.',
-  ],
-  promo_active: ['Промокод включён', 'Promokod yoqilgan'],
-  promo_status_active: ['Действует', 'Faol'],
-  promo_status_inactive: ['Выключен', 'O‘chirilgan'],
-  promo_status_expired: ['Истёк', 'Muddati o‘tgan'],
-  promo_status_exhausted: ['Исчерпан', 'Tugagan'],
-  promo_from: ['от', 'kamida'],
-  promo_used: ['Использован', 'Ishlatilgan'],
-  promo_until: ['до', 'muddati'],
-  err_promo_code: ['3–32 символа: латиница, цифры, «-» и «_»', '3–32 belgi: lotin harflari, raqamlar, «-» va «_»'],
-  err_promo_value: [
-    'Процент — от 1 до 100, сумма — целое число больше нуля',
-    'Foiz — 1 dan 100 gacha, summa — noldan katta butun son',
-  ],
-  err_promo_min_total: ['Минимальная сумма — целое число от 0', 'Minimal summa — 0 dan boshlab butun son'],
-  err_promo_expires: ['Неверная дата', 'Noto‘g‘ri sana'],
-  err_promo_limit: [
-    'Лимит — целое число от 1 и не меньше уже использованных',
-    'Limit — 1 dan boshlab butun son va ishlatilganlardan kam emas',
-  ],
-  err_promo_duplicate: ['Такой промокод уже есть', 'Bunday promokod allaqachon bor'],
-} as const;
+} as const satisfies Record<string, Row>;
 
 export type TKey = keyof typeof d;
 
 export function translate(lang: Lang, key: TKey): string {
-  return d[key][lang === 'uz' ? 1 : 0];
+  return d[key][LANGS.indexOf(lang)];
 }
 
-/** «1 товар», «2 товара», «5 товаров» / «5 ta mahsulot» */
+/** «1 блюдо», «2 блюда», «5 блюд» / «5 ta taom» / «5 dishes» / «5 yemek» */
 export function countLabel(n: number, lang: Lang): string {
-  if (lang === 'uz') return `${n} ta mahsulot`;
+  if (lang === 'uz') return `${n} ta taom`;
+  if (lang === 'en') return n === 1 ? '1 dish' : `${n} dishes`;
+  if (lang === 'tr') return `${n} yemek`;
   const m10 = n % 10;
   const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return `${n} товар`;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} товара`;
-  return `${n} товаров`;
+  if (m10 === 1 && m100 !== 11) return `${n} блюдо`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} блюда`;
+  return `${n} блюд`;
+}
+
+/** «en-US», «TR», «uz_UZ» → код языка, если он есть в приложении. */
+export function parseLang(value: unknown): Lang | null {
+  if (typeof value !== 'string') return null;
+  const base = value.trim().toLowerCase().split(/[-_]/)[0];
+  return LANGS.find((l) => l === base) ?? null;
+}
+
+// Гостям из этих стран понятнее русский, чем английский
+const RU_SPEAKING = ['uk', 'be', 'kk', 'ky', 'tg', 'hy', 'ka'];
+
+/** Язык по настройке Telegram гостя: свой — если есть, иначе русский или английский. */
+export function langFromTelegram(code: string | null | undefined): Lang {
+  const known = parseLang(code);
+  if (known) return known;
+  const base = typeof code === 'string' ? code.trim().toLowerCase().split(/[-_]/)[0] : '';
+  if (!base) return 'ru';
+  return RU_SPEAKING.includes(base) ? 'ru' : 'en';
+}
+
+/**
+ * Язык при открытии: ?lang= из ссылки бота → выбор гостя в приложении → язык Telegram.
+ * Бот передаёт ?lang= при каждом открытии, поэтому он важнее сохранённого выбора.
+ */
+export function pickLang(source: { query?: string | null; saved?: string | null; telegram?: string | null }): Lang {
+  return parseLang(source.query) ?? parseLang(source.saved) ?? langFromTelegram(source.telegram);
 }

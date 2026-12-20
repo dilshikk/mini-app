@@ -8,9 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs --test \"tests/**/*.test.ts\"",
-    "db:migrate": "node scripts/migrate.mjs",
-    "bot:setup": "node scripts/bot-setup.mjs"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

@@ -1,17 +1,10 @@
+import { UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 
-import { getCategory, getProduct } from '@/data/catalog';
-import { productImageSources, shopPhotoOf, type ProductPhoto } from '@/lib/product-photos';
-
-import ProductArt from './ProductArt';
-
-const FALLBACK_TONE = '#efe6dc';
-
 type Props = {
-  productId: string;
+  /** Фото с mado.uz; null — фото нет */
+  src: string | null;
   alt: string;
-  /** Фото из админки. Не указано — берётся список магазина из /api/catalog */
-  photo?: ProductPhoto | null;
   /** Размеры и скругление контейнера: он фиксирует место, поэтому вёрстка не прыгает */
   className?: string;
   /** Классы самой картинки или заглушки (например, анимация при наведении) */
@@ -21,51 +14,40 @@ type Props = {
   eager?: boolean;
 };
 
-/**
- * Картинка товара для магазина и админки: фото из админки → image из каталога →
- * иллюстрация-заглушка. Пока фото грузится, виден фон tone; если адрес не загрузился,
- * тихо пробуем следующий.
- */
+/** Фото блюда или категории. Нет фото или оно не загрузилось — спокойная заглушка с иконкой. */
 export default function ProductImage({
-  productId,
+  src,
   alt,
-  photo,
   className = '',
   mediaClassName = '',
-  iconClassName,
+  iconClassName = 'h-12 w-12',
   eager = false,
 }: Props) {
-  const product = getProduct(productId);
-  // Адреса, которые не загрузились. После замены фото адрес новый (?v=), и его пробуем снова
-  const [failed, setFailed] = useState<readonly string[]>([]);
-  const sources = productImageSources(photo === undefined ? shopPhotoOf(productId) : photo, product?.image);
-  const src = sources.find((s) => !failed.includes(s));
-  const tone = product?.tone ?? FALLBACK_TONE;
-  const category = product ? getCategory(product.category) : undefined;
+  const [failed, setFailed] = useState<string | null>(null);
+  const shown = src && src !== failed ? src : null;
 
   return (
-    <div className={`overflow-hidden ${className}`} style={{ backgroundColor: tone }}>
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- фото отдаёт наш API с собственным кэшем
+    <div className={`overflow-hidden bg-cocoa-100 ${className}`}>
+      {shown ? (
+        // eslint-disable-next-line @next/next/no-img-element -- фото отдаёт mado.uz со своим кэшем
         <img
-          key={src}
-          src={src}
+          key={shown}
+          src={shown}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          onError={() => setFailed((list) => [...list, src])}
+          onError={() => setFailed(shown)}
           className={`h-full w-full object-cover ${mediaClassName}`}
         />
-      ) : product ? (
-        <ProductArt
-          art={product.art}
-          from={category?.from ?? tone}
-          to={category?.to ?? '#7a6350'}
-          alt={alt}
-          className={mediaClassName}
-          iconClassName={iconClassName}
-        />
-      ) : null}
+      ) : (
+        <div
+          role="img"
+          aria-label={alt}
+          className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-cocoa-100 to-cocoa-300 text-cocoa-600 ${mediaClassName}`}
+        >
+          <UtensilsCrossed className={iconClassName} strokeWidth={1.4} />
+        </div>
+      )}
     </div>
   );
 }

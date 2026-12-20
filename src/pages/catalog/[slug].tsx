@@ -1,5 +1,5 @@
 import { PackageOpen } from 'lucide-react';
-import type { GetStaticPaths, GetStaticProps } from 'next';
+import { useRouter } from 'next/router';
 
 import AppHeader from '@/components/AppHeader';
 import CategoryChips from '@/components/CategoryChips';
@@ -7,46 +7,44 @@ import EmptyState from '@/components/EmptyState';
 import Layout from '@/components/Layout';
 import ProductGrid from '@/components/ProductGrid';
 import { useLang } from '@/context/lang';
-import { LIST_SLUGS, listTitle, productsFor } from '@/data/catalog';
-import { isCustomCategorySlug } from '@/lib/custom-ids';
+import { useMenu } from '@/context/menu';
 import { countLabel } from '@/lib/i18n';
+import { dishesIn, findCategory, parseId } from '@/lib/menu';
 
-type Props = { slug: string };
-
-// Свои категории из админки (#6) появляются без сборки: страница создаётся при первом открытии.
-// Список товаров магазин берёт из /api/catalog, поэтому странице база не нужна
-export const getStaticPaths: GetStaticPaths = () => ({
-  paths: LIST_SLUGS.map((slug) => ({ params: { slug } })),
-  fallback: 'blocking',
-});
-
-export const getStaticProps: GetStaticProps<Props> = ({ params }) => {
-  const slug = String(params?.slug ?? '');
-  // Только адреса известного вида: случайные адреса не создают и не кэшируют страницы
-  if (slug !== 'all' && !LIST_SLUGS.includes(slug) && !isCustomCategorySlug(slug)) return { notFound: true };
-  return { props: { slug } };
-};
-
-export default function CategoryPage({ slug }: Props) {
+/** Категория меню: /catalog/12, где 12 — id категории в админке сайта. */
+export default function CategoryPage() {
   const { lang, t } = useLang();
-  const list = productsFor(slug);
-  const title = listTitle(slug, lang);
+  const menu = useMenu();
+  const router = useRouter();
+  if (!router.isReady) return null;
+
+  const id = parseId(router.query.slug);
+  const category = id === null ? undefined : findCategory(menu, id);
+
+  // Категорию могли скрыть или удалить в админке, а ссылка осталась
+  if (!category) {
+    return (
+      <Layout title={t('nothing_found')}>
+        <AppHeader back title={t('menu')} />
+        <EmptyState
+          icon={PackageOpen}
+          title={t('empty_list')}
+          hint={t('empty_list_hint')}
+          cta={{ href: '/catalog', label: t('go_menu') }}
+        />
+      </Layout>
+    );
+  }
+
+  const title = category.title[lang];
+  const list = dishesIn(menu, category.id);
 
   return (
     <Layout title={title}>
       <AppHeader back title={title} subtitle={countLabel(list.length, lang)} />
-      <CategoryChips active={slug} />
+      <CategoryChips active={String(category.id)} />
       <div className="pt-4">
-        {list.length > 0 ? (
-          <ProductGrid products={list} />
-        ) : (
-          <EmptyState
-            icon={PackageOpen}
-            title={t('empty_list')}
-            hint={t('empty_list_hint')}
-            cta={{ href: '/catalog', label: t('go_catalog') }}
-          />
-        )}
+        <ProductGrid dishes={list} />
       </div>
     </Layout>
   );

@@ -7,10 +7,10 @@ declare global {
 
   namespace NodeJS {
     interface ProcessEnv {
-      BOT_TOKEN?: string;
-      /** Чат (или группа) менеджеров, куда бот отправляет новые заказы */
-      ADMIN_CHAT_ID?: string;
-      NEXT_PUBLIC_BOT_USERNAME?: string;
+      /** Сайт, откуда берутся меню и фото. По умолчанию https://mado.uz */
+      MADO_SITE_URL?: string;
+      /** API сайта. По умолчанию MADO_SITE_URL + /api */
+      MADO_API_URL?: string;
     }
   }
 }
