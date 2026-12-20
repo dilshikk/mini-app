@@ -18,12 +18,18 @@
   button {
     @apply cursor-pointer;
   }
-  input {
+  input,
+  textarea {
     @apply outline-none;
   }
-  :focus-visible {
+  /* Поля ввода подсвечивают свою обёртку (focus-within), поэтому общая рамка фокуса им не нужна */
+  :focus-visible:not(input):not(textarea) {
     outline: 2px solid #1b2b5e;
     outline-offset: 2px;
+  }
+  input[type='search']::-webkit-search-decoration,
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
   }
 }
 
