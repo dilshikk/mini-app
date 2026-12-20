@@ -8,12 +8,12 @@ export default function Section({ title, kicker, href, linkLabel, children }: Pr
   return (
     <section className="pt-6">
       <div className="mb-3 flex items-end justify-between gap-3">
-        <div>
-          {kicker && <p className="text-[11px] font-bold uppercase tracking-widest text-rust">{kicker}</p>}
-          <h2 className="text-xl font-extrabold">{title}</h2>
+        <div className="min-w-0">
+          {kicker && <p className="text-[11px] font-semibold uppercase tracking-widest text-honey">{kicker}</p>}
+          <h2 className="text-lg font-bold">{title}</h2>
         </div>
         {href && linkLabel && (
-          <Link href={href} className="flex items-center gap-0.5 text-[13px] font-semibold text-cocoa-600">
+          <Link href={href} className="flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-navy-500">
             {linkLabel}
             <ChevronRight className="h-4 w-4" />
           </Link>

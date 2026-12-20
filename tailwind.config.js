@@ -7,24 +7,26 @@ module.exports = {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       colors: {
-        cocoa: {
-          DEFAULT: '#3d2211',
-          700: '#6b3f1c',
-          600: '#7a4a28',
-          500: '#8b6a52',
-          400: '#a89080',
-          300: '#cdbba9',
-          200: '#e6d8c9',
-          100: '#f1e6da',
-          50: '#faf6f1',
+        // Фирменный тёмно-синий MADO: текст, кнопки, нижняя панель
+        navy: {
+          DEFAULT: '#1b2b5e',
+          700: '#2a3c75',
+          600: '#3d4f86',
+          500: '#6b7594',
+          400: '#98a0b8',
+          300: '#c3c9da',
+          200: '#dde2ee',
+          100: '#eceff6',
+          50: '#f5f7fb',
         },
-        sand: '#efe3d6',
+        // Отметки «Фирменное» / «Новинка» на фото
+        honey: '#e9a23b',
         rust: '#a8381c',
         leaf: '#16a34a',
       },
       boxShadow: {
-        card: '0 6px 20px -8px rgba(61,34,17,.22)',
-        pop: '0 10px 30px -8px rgba(61,34,17,.35)',
+        card: '0 6px 20px -10px rgba(27,43,94,.25)',
+        pop: '0 12px 30px -10px rgba(27,43,94,.45)',
       },
       keyframes: {
         toastIn: {

@@ -129,7 +129,7 @@ export function isMenu(v: unknown): v is Menu {
   return isRecord(v) && Array.isArray(v.sections) && Array.isArray(v.categories) && Array.isArray(v.dishes);
 }
 
-/** Категории по разделам сайта (Кухня, Напитки, ...). Без раздела — в конце. */
+/** Категории по разделам сайта (Еда, Напитки, ...). Без раздела — в конце. */
 export function groupCategories(menu: Menu): CategoryGroup[] {
   const groups: CategoryGroup[] = menu.sections
     .map((section) => ({ section, categories: menu.categories.filter((c) => c.sectionId === section.id) }))
@@ -139,6 +139,20 @@ export function groupCategories(menu: Menu): CategoryGroup[] {
   if (rest.length > 0) groups.push({ section: null, categories: rest });
   return groups;
 }
+
+/** Ключ раздела в адресе: /catalog?section=food. Категории без раздела — «other». */
+export const OTHER_GROUP = 'other';
+
+export function groupKey(group: CategoryGroup): string {
+  if (!group.section) return OTHER_GROUP;
+  return group.section.slug || String(group.section.id);
+}
+
+export const findGroup = (menu: Menu, key: string): CategoryGroup | undefined =>
+  groupCategories(menu).find((g) => groupKey(g) === key);
+
+export const groupOfCategory = (menu: Menu, categoryId: number): CategoryGroup | undefined =>
+  groupCategories(menu).find((g) => g.categories.some((c) => c.id === categoryId));
 
 /** Все категории в порядке разделов. */
 export const orderedCategories = (menu: Menu): MenuCategory[] => groupCategories(menu).flatMap((g) => g.categories);
@@ -152,6 +166,38 @@ export const findCategory = (menu: Menu, id: number) => menu.categories.find((c)
 /** Фото категории, а если его нет — фото первого блюда с фото. */
 export function categoryCover(menu: Menu, category: MenuCategory): string | null {
   return category.image ?? menu.dishes.find((dish) => dish.categoryId === category.id && dish.image)?.image ?? null;
+}
+
+/** Фото раздела для карточки на главной: первое найденное фото его категорий. */
+export function groupCover(menu: Menu, group: CategoryGroup): string | null {
+  for (const category of group.categories) {
+    const cover = categoryCover(menu, category);
+    if (cover) return cover;
+  }
+  return null;
+}
+
+/**
+ * «Популярное» на главной: фирменные, затем новинки, затем по одному блюду из каждой категории
+ * (чтобы без отметок в админке подборка была разнообразной), затем остальные. Без повторов.
+ */
+export function popularDishes(menu: Menu, limit: number): MenuDish[] {
+  const flagged = menu.dishes
+    .filter((dish) => dish.isSignature || dish.isNew)
+    .sort((a, b) => Number(b.isSignature) - Number(a.isSignature));
+  const firstOfCategory = orderedCategories(menu)
+    .map((c) => menu.dishes.find((dish) => dish.categoryId === c.id))
+    .filter((dish): dish is MenuDish => dish !== undefined);
+
+  const seen = new Set<number>();
+  const result: MenuDish[] = [];
+  for (const dish of [...flagged, ...firstOfCategory, ...menu.dishes]) {
+    if (result.length >= limit) break;
+    if (seen.has(dish.id)) continue;
+    seen.add(dish.id);
+    result.push(dish);
+  }
+  return result;
 }
 
 /** Поиск по названию и описанию на всех языках: гость может искать «plov» в русском меню. */

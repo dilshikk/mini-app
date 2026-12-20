@@ -2,7 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { countLabel, langFromTelegram, pickLang } from '@/lib/i18n';
-import { absoluteUrl, groupCategories, normalizeMenu, parseId, searchDishes } from '@/lib/menu';
+import {
+  absoluteUrl,
+  findGroup,
+  groupCategories,
+  groupKey,
+  groupOfCategory,
+  normalizeMenu,
+  parseId,
+  popularDishes,
+  searchDishes,
+} from '@/lib/menu';
 
 const SITE = 'https://mado.uz';
 
@@ -25,6 +35,7 @@ const RAW = {
     { id: 101, category_id: 10, name_ru: 'Черновик', price: 1000, status: 'draft' },
     { id: 102, category_id: 12, name_ru: 'Чизкейк', price: 32000, status: 'published', image_url: null, is_signature: true },
     { id: 103, category_id: 99, name_ru: 'Без категории', price: 1, status: 'published' },
+    { id: 104, category_id: 10, name_ru: 'Лагман', price: 40000, status: 'published' },
   ],
 };
 
@@ -51,7 +62,7 @@ describe('normalizeMenu', () => {
   const menu = normalizeMenu(RAW, SITE);
 
   it('только опубликованные блюда из существующих категорий', () => {
-    assert.deepEqual(menu.dishes.map((d) => d.id), [100, 102]);
+    assert.deepEqual(menu.dishes.map((d) => d.id), [100, 102, 104]);
   });
 
   it('категории без блюд и разделы без категорий скрыты', () => {
@@ -90,6 +101,41 @@ describe('normalizeMenu', () => {
     assert.equal(groups[0].section?.id, 1);
     assert.equal(groups[1].section, null);
     assert.deepEqual(groups[1].categories.map((c) => c.id), [12]);
+  });
+});
+
+describe('разделы в адресе', () => {
+  const menu = normalizeMenu(RAW, SITE);
+
+  it('ключ — slug раздела, без раздела — other', () => {
+    assert.deepEqual(groupCategories(menu).map(groupKey), ['food', 'other']);
+  });
+
+  it('находит раздел по ключу и раздел категории', () => {
+    assert.equal(findGroup(menu, 'food')?.section?.id, 1);
+    assert.equal(findGroup(menu, 'other')?.section, null);
+    assert.equal(findGroup(menu, 'nope'), undefined);
+    assert.equal(groupOfCategory(menu, 10)?.section?.id, 1);
+    assert.equal(groupOfCategory(menu, 12)?.section, null);
+    assert.equal(groupOfCategory(menu, 999), undefined);
+  });
+});
+
+describe('popularDishes', () => {
+  const menu = normalizeMenu(RAW, SITE);
+
+  it('фирменные, потом новинки, потом остальные — без повторов', () => {
+    assert.deepEqual(popularDishes(menu, 10).map((d) => d.id), [102, 100, 104]);
+  });
+
+  it('без отметок — по одному блюду из каждой категории в начале', () => {
+    const plain = { ...menu, dishes: menu.dishes.map((d) => ({ ...d, isNew: false, isSignature: false })) };
+    assert.deepEqual(popularDishes(plain, 10).map((d) => d.id), [100, 102, 104]);
+  });
+
+  it('не больше limit', () => {
+    assert.equal(popularDishes(menu, 2).length, 2);
+    assert.deepEqual(popularDishes(menu, 0), []);
   });
 });
 
