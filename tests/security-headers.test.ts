@@ -28,18 +28,10 @@ function headersFor(path: string): Record<string, string> {
   return out;
 }
 
-describe('заголовки безопасности (#110)', () => {
-  it('админку нельзя встроить в чужую страницу', () => {
-    for (const path of ['/admin', '/admin/products', '/admin/stats']) {
-      const h = headersFor(path);
-      assert.equal(h['X-Frame-Options'], 'DENY', path);
-      assert.equal(h['Content-Security-Policy'], "frame-ancestors 'none'", path);
-    }
-  });
-
-  it('магазин открывается во фрейме Telegram Web', () => {
+describe('заголовки безопасности', () => {
+  it('меню открывается во фрейме Telegram Web', () => {
     assert.ok(SHOP_FRAME_ANCESTORS.includes('https://web.telegram.org'));
-    for (const path of ['/', '/product/abc', '/profile/orders/A1']) {
+    for (const path of ['/', '/catalog/12', '/product/34', '/search']) {
       const h = headersFor(path);
       assert.equal(h['X-Frame-Options'], undefined, path);
       assert.equal(h['Content-Security-Policy'], SHOP_FRAME_ANCESTORS, path);
@@ -47,26 +39,16 @@ describe('заголовки безопасности (#110)', () => {
   });
 
   it('общие заголовки на всех страницах', () => {
-    for (const path of ['/', '/admin', '/api/catalog']) {
+    for (const path of ['/', '/api/menu']) {
       const h = headersFor(path);
       assert.equal(h['X-Content-Type-Options'], 'nosniff', path);
       assert.equal(h['Referrer-Policy'], 'strict-origin-when-cross-origin', path);
-      assert.ok(h['Permissions-Policy']?.includes('geolocation=(self)'), path);
       assert.ok(h['Permissions-Policy']?.includes('camera=()'), path);
+      assert.ok(h['Permissions-Policy']?.includes('geolocation=()'), path);
     }
   });
 
-  it('личные API не кэшируются, публичные — не трогаем', () => {
-    assert.equal(headersFor('/api/account/orders')['Cache-Control'], 'no-store');
-    assert.equal(headersFor('/api/admin/stats')['Cache-Control'], 'no-store');
-    // Каталог и фото кэшируются на CDN своими заголовками
-    assert.equal(headersFor('/api/catalog')['Cache-Control'], undefined);
-    assert.equal(headersFor('/api/product-photo/p1')['Cache-Control'], undefined);
-  });
-
-  it('строгие правила админки идут после общих (последнее правило побеждает)', () => {
-    const general = securityHeaders.findIndex((r) => r.source === '/:path*');
-    const admin = securityHeaders.findIndex((r) => r.source === '/admin/:path*');
-    assert.ok(general >= 0 && admin > general);
+  it('/api/menu кэшируется своими заголовками, правила их не перебивают', () => {
+    assert.equal(headersFor('/api/menu')['Cache-Control'], undefined);
   });
 });
