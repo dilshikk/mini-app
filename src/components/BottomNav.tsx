@@ -1,4 +1,4 @@
-import { Home, LayoutGrid, Search, type LucideIcon } from 'lucide-react';
+import { Home, Search, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
@@ -11,8 +11,8 @@ const ITEMS: Item[] = [
   { href: '/', label: 'home', icon: Home, match: (p) => p === '/' },
   {
     href: '/catalog',
-    label: 'catalog',
-    icon: LayoutGrid,
+    label: 'menu',
+    icon: UtensilsCrossed,
     match: (p) => p.startsWith('/catalog') || p.startsWith('/product'),
   },
   { href: '/search', label: 'search', icon: Search, match: (p) => p.startsWith('/search') },

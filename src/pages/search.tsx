@@ -7,14 +7,16 @@ import Layout from '@/components/Layout';
 import ProductGrid from '@/components/ProductGrid';
 import SearchBar from '@/components/SearchBar';
 import { useLang } from '@/context/lang';
-import { searchProducts } from '@/data/catalog';
+import { useMenu } from '@/context/menu';
 import { countLabel } from '@/lib/i18n';
+import { searchDishes } from '@/lib/menu';
 
 export default function SearchPage() {
   const { lang, t } = useLang();
+  const menu = useMenu();
   const router = useRouter();
   const q = typeof router.query.q === 'string' ? router.query.q : '';
-  const results = searchProducts(q);
+  const results = searchDishes(menu, q);
 
   return (
     <Layout title={t('search')}>
@@ -28,10 +30,10 @@ export default function SearchPage() {
             icon={SearchX}
             title={t('nothing_found')}
             hint={t('nothing_found_hint')}
-            cta={{ href: '/catalog', label: t('go_catalog') }}
+            cta={{ href: '/catalog', label: t('go_menu') }}
           />
         )}
-        {results.length > 0 && <ProductGrid products={results} />}
+        {results.length > 0 && <ProductGrid dishes={results} />}
       </div>
     </Layout>
   );

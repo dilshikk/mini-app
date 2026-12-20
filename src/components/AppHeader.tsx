@@ -5,8 +5,9 @@ import type { ReactNode } from 'react';
 import { useLang } from '@/context/lang';
 import { useBackButton } from '@/hooks/useBackButton';
 import { useGoBack } from '@/hooks/useGoBack';
-import { getWebApp } from '@/lib/telegram';
+import { isInTelegram } from '@/lib/telegram';
 
+import Brand from './Brand';
 import LangToggle from './LangToggle';
 
 type Props = { title?: string; subtitle?: ReactNode; back?: boolean };
@@ -20,7 +21,7 @@ export default function AppHeader({ title, subtitle, back = false }: Props) {
   return (
     <header className="flex items-center gap-3 pb-4 pt-3">
       {/* В Telegram «Назад» — нативная кнопка в шапке мини-приложения */}
-      {back && !getWebApp() && (
+      {back && !isInTelegram() && (
         <button
           type="button"
           onClick={() => void goBack()}
@@ -34,8 +35,8 @@ export default function AppHeader({ title, subtitle, back = false }: Props) {
         {title ? (
           <h1 className="truncate text-xl font-extrabold leading-tight">{title}</h1>
         ) : (
-          <Link href="/" className="text-xl font-black tracking-tight">
-            UNICOM <span className="text-rust">MARKET</span>
+          <Link href="/">
+            <Brand className="text-xl" />
           </Link>
         )}
         {subtitle && <p className="text-[13px] text-cocoa-500">{subtitle}</p>}

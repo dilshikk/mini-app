@@ -1,12 +1,12 @@
-import type { Product } from '@/data/catalog';
+import type { MenuDish } from '@/lib/menu';
 
 import ProductCard from './ProductCard';
 
-export default function ProductGrid({ products }: { products: Product[] }) {
+export default function ProductGrid({ dishes }: { dishes: MenuDish[] }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+      {dishes.map((dish) => (
+        <ProductCard key={dish.id} dish={dish} />
       ))}
     </div>
   );
