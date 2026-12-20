@@ -1,8 +1,8 @@
 import { translate, type Lang } from './i18n';
 import { groupKey, type CategoryGroup } from './menu';
 
-/** Чипс-фильтр над списком блюд. key — 'all' или id категории. */
-export type Chip = { key: string; href: string; label: string };
+/** Чипс-фильтр над списком блюд. key — 'all', id категории или ключ раздела. */
+export type Chip = { key: string; href: string; label: string; icon?: 'heart' };
 
 export const sectionHref = (group: CategoryGroup): string =>
   `/catalog?section=${encodeURIComponent(groupKey(group))}`;

@@ -7,6 +7,7 @@ import AppHeader from '@/components/AppHeader';
 import DishBadges from '@/components/DishBadges';
 import DishLabel from '@/components/DishLabel';
 import EmptyState from '@/components/EmptyState';
+import FavoriteButton from '@/components/FavoriteButton';
 import Layout from '@/components/Layout';
 import PriceTag from '@/components/PriceTag';
 import ProductGrid from '@/components/ProductGrid';
@@ -69,14 +70,17 @@ export default function ProductPage() {
         {/* key: при переходе к другому блюду сбрасываем неудачную загрузку фото */}
         <ProductImage key={dish.id} src={dish.image} alt={name} className="h-full w-full" iconClassName="h-20 w-20" eager />
         <DishLabel dish={dish} className="absolute left-4 top-4" />
-        <button
-          type="button"
-          onClick={() => void goBack()}
-          aria-label={t('close')}
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-card backdrop-blur transition hover:bg-white"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        <div className="absolute right-4 top-4 flex gap-2">
+          <FavoriteButton dishId={dish.id} size="lg" />
+          <button
+            type="button"
+            onClick={() => void goBack()}
+            aria-label={t('close')}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-card backdrop-blur transition hover:bg-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <div className="pt-5">
