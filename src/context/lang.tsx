@@ -20,6 +20,11 @@ function readSaved(): string | null {
   }
 }
 
+/** Язык устройства гостя: из Telegram, а в обычном браузере (QR-код на столе) — язык браузера. */
+function deviceLanguage(): string | undefined {
+  return getWebApp()?.initDataUnsafe?.user?.language_code ?? window.navigator.language;
+}
+
 export function LangProvider({ children }: { children: ReactNode }) {
   // Сервер всегда рендерит 'ru', язык гостя читаем после гидратации
   const [lang, setLangState] = useState<Lang>('ru');
@@ -29,7 +34,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
       pickLang({
         query: new URLSearchParams(window.location.search).get('lang'),
         saved: readSaved(),
-        telegram: getWebApp()?.initDataUnsafe?.user?.language_code,
+        telegram: deviceLanguage(),
       }),
     );
   }, []);
