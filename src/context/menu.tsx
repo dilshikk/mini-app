@@ -8,10 +8,12 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ok'; menu:
 
 const MenuContext = createContext<Menu | null>(null);
 const TIMEOUT_MS = 12_000;
+// Ссылки Next дополняет префиксом сам, а fetch — нет: меню живёт на mado.uz/qr/menu
+const MENU_API = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/api/menu`;
 
 async function fetchMenu(signal: AbortSignal): Promise<Menu | null> {
   try {
-    const res = await fetch('/api/menu', { signal });
+    const res = await fetch(MENU_API, { signal });
     if (!res.ok) return null;
     const data: unknown = await res.json();
     return isMenu(data) ? data : null;
