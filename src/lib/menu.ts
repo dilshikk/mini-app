@@ -200,6 +200,42 @@ export function popularDishes(menu: Menu, limit: number): MenuDish[] {
   return result;
 }
 
+/** Генератор псевдослучайных чисел 0..1 из seed (mulberry32): одинаковый seed — одинаковый порядок. */
+function seededRandom(seed: number): () => number {
+  let a = Math.floor(seed * 2 ** 32) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+function shuffled<T>(items: T[], random: () => number): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * «Вам может понравиться» в карточке блюда: случайные блюда того же раздела (Еда, Напитки, ...),
+ * а если их мало — случайные из остального меню. Само блюдо не попадает, повторов нет.
+ * seed (0..1) задаёт порядок: новый seed при каждом открытии — каждый раз другая подборка.
+ */
+export function relatedDishes(menu: Menu, dish: MenuDish, limit: number, seed: number): MenuDish[] {
+  const random = seededRandom(seed);
+  const group = groupOfCategory(menu, dish.categoryId);
+  const groupIds = new Set(group?.categories.map((c) => c.id) ?? []);
+  const others = menu.dishes.filter((d) => d.id !== dish.id);
+  const sameGroup = others.filter((d) => groupIds.has(d.categoryId));
+  const rest = others.filter((d) => !groupIds.has(d.categoryId));
+  return [...shuffled(sameGroup, random), ...shuffled(rest, random)].slice(0, limit);
+}
+
 /** Поиск по названию и описанию на всех языках: гость может искать «plov» в русском меню. */
 export function searchDishes(menu: Menu, q: string): MenuDish[] {
   const s = q.trim().toLowerCase();

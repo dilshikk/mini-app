@@ -1,4 +1,4 @@
-import { Home, Search, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { Heart, Home, Search, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
@@ -15,6 +15,7 @@ const ITEMS: Item[] = [
     icon: UtensilsCrossed,
     match: (p) => p.startsWith('/catalog') || p.startsWith('/product'),
   },
+  { href: '/favorites', label: 'favorites', icon: Heart, match: (p) => p.startsWith('/favorites') },
   { href: '/search', label: 'search', icon: Search, match: (p) => p.startsWith('/search') },
 ];
 
@@ -33,7 +34,7 @@ export default function BottomNav() {
               key={href}
               href={href}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-w-[72px] flex-col items-center gap-1 rounded-full px-3 py-2 text-[10px] font-medium transition ${
+              className={`flex min-w-[68px] flex-col items-center gap-1 rounded-full px-2.5 py-2 text-[10px] font-medium transition ${
                 active ? 'bg-white/15 text-white' : 'text-navy-300 hover:text-white'
               }`}
             >

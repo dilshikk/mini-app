@@ -4,6 +4,7 @@ import type { AppProps } from 'next/app';
 import { Manrope } from 'next/font/google';
 import { useEffect } from 'react';
 
+import { FavoritesProvider } from '@/context/favorites';
 import { LangProvider } from '@/context/lang';
 import { MenuProvider } from '@/context/menu';
 import { rememberEntry } from '@/hooks/useGoBack';
@@ -25,7 +26,9 @@ function MyApp({ Component, pageProps }: AppProps) {
     <div className={`${manrope.variable} font-sans`}>
       <LangProvider>
         <MenuProvider>
-          <Component {...pageProps} />
+          <FavoritesProvider>
+            <Component {...pageProps} />
+          </FavoritesProvider>
         </MenuProvider>
       </LangProvider>
     </div>

@@ -11,7 +11,7 @@ import { useLang } from '@/context/lang';
 import { useMenu } from '@/context/menu';
 import { countLabel } from '@/lib/i18n';
 import { dishesIn, findGroup, groupCategories, groupKey, type MenuCategory } from '@/lib/menu';
-import { groupChips, groupTitle, sectionHref } from '@/lib/menu-nav';
+import { groupChips, groupTitle, sectionHref, type Chip } from '@/lib/menu-nav';
 
 /**
  * Меню. /catalog — все разделы, /catalog?section=food — один раздел
@@ -63,9 +63,10 @@ export default function CatalogPage() {
   }
 
   const groups = groupCategories(menu);
-  const chips = [
+  const chips: Chip[] = [
     { key: 'all', href: '/catalog', label: t('all') },
     ...groups.map((g) => ({ key: groupKey(g), href: sectionHref(g), label: groupTitle(g, lang) })),
+    { key: 'favorites', href: '/favorites', label: t('favorites'), icon: 'heart' },
   ];
 
   return (
