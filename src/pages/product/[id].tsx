@@ -1,23 +1,24 @@
 import { PackageOpen, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { useMemo } from 'react';
 
 import AppHeader from '@/components/AppHeader';
 import DishBadges from '@/components/DishBadges';
 import DishLabel from '@/components/DishLabel';
-import DishMiniCard from '@/components/DishMiniCard';
 import EmptyState from '@/components/EmptyState';
 import Layout from '@/components/Layout';
 import PriceTag from '@/components/PriceTag';
+import ProductGrid from '@/components/ProductGrid';
 import ProductImage from '@/components/ProductImage';
 import Section from '@/components/Section';
 import { useLang } from '@/context/lang';
 import { useMenu } from '@/context/menu';
 import { useBackButton } from '@/hooks/useBackButton';
 import { useGoBack } from '@/hooks/useGoBack';
-import { findCategory, findDish, groupOfCategory, parseId, type MenuDish } from '@/lib/menu';
+import { findCategory, findDish, parseId, relatedDishes } from '@/lib/menu';
 
-const RELATED_COUNT = 8;
+const RELATED_COUNT = 6;
 
 /** Карточка блюда: /product/34, где 34 — id блюда в админке сайта. */
 export default function ProductPage() {
@@ -27,9 +28,15 @@ export default function ProductPage() {
   const goBack = useGoBack();
   // Нативная «Назад» в Telegram; крестик на фото — для обычного браузера и как привычный жест
   useBackButton(true);
-  if (!router.isReady) return null;
 
   const id = parseId(router.query.id);
+  // Новый seed при открытии каждого блюда: подборка «Вам может понравиться» каждый раз другая,
+  // но не перемешивается при смене языка и других перерисовках.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const seed = useMemo(() => Math.random(), [id]);
+
+  if (!router.isReady) return null;
+
   const dish = id === null ? undefined : findDish(menu, id);
 
   // Блюдо могли снять с публикации, а ссылка осталась
@@ -51,13 +58,7 @@ export default function ProductPage() {
   const category = findCategory(menu, dish.categoryId);
   const name = dish.name[lang];
   const desc = dish.desc[lang];
-
-  // Сначала та же категория, потом остальной раздел
-  const sameCategory = menu.dishes.filter((d) => d.categoryId === dish.categoryId && d.id !== dish.id);
-  const group = groupOfCategory(menu, dish.categoryId);
-  const groupIds = new Set(group?.categories.map((c) => c.id) ?? []);
-  const sameGroup = menu.dishes.filter((d) => d.categoryId !== dish.categoryId && groupIds.has(d.categoryId));
-  const related: MenuDish[] = [...sameCategory, ...sameGroup].slice(0, RELATED_COUNT);
+  const related = relatedDishes(menu, dish, RELATED_COUNT, seed);
 
   return (
     <Layout title={name}>
@@ -96,11 +97,7 @@ export default function ProductPage() {
 
       {related.length > 0 && (
         <Section title={t('related')}>
-          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
-            {related.map((d) => (
-              <DishMiniCard key={d.id} dish={d} />
-            ))}
-          </div>
+          <ProductGrid dishes={related} />
         </Section>
       )}
     </Layout>
