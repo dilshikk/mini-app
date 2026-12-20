@@ -27,7 +27,7 @@ export default function ProductImage({
   const shown = src && src !== failed ? src : null;
 
   return (
-    <div className={`overflow-hidden bg-cocoa-100 ${className}`}>
+    <div className={`overflow-hidden bg-navy-100 ${className}`}>
       {shown ? (
         // eslint-disable-next-line @next/next/no-img-element -- фото отдаёт mado.uz со своим кэшем
         <img
@@ -43,7 +43,7 @@ export default function ProductImage({
         <div
           role="img"
           aria-label={alt}
-          className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-cocoa-100 to-cocoa-300 text-cocoa-600 ${mediaClassName}`}
+          className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-navy-50 to-navy-200 text-navy-300 ${mediaClassName}`}
         >
           <UtensilsCrossed className={iconClassName} strokeWidth={1.4} />
         </div>

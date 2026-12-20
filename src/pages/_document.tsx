@@ -6,7 +6,7 @@ function MyDocument() {
     <Html lang="ru">
       <Head>
         <meta name="description" content="MADO — меню ресторана в Telegram" />
-        <meta name="theme-color" content="#efe3d6" />
+        <meta name="theme-color" content="#ffffff" />
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
       </Head>
       <body>

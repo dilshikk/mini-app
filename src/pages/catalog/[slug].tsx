@@ -8,8 +8,8 @@ import Layout from '@/components/Layout';
 import ProductGrid from '@/components/ProductGrid';
 import { useLang } from '@/context/lang';
 import { useMenu } from '@/context/menu';
-import { countLabel } from '@/lib/i18n';
-import { dishesIn, findCategory, parseId } from '@/lib/menu';
+import { dishesIn, findCategory, groupOfCategory, parseId } from '@/lib/menu';
+import { groupChips, groupTitle } from '@/lib/menu-nav';
 
 /** Категория меню: /catalog/12, где 12 — id категории в админке сайта. */
 export default function CategoryPage() {
@@ -20,9 +20,10 @@ export default function CategoryPage() {
 
   const id = parseId(router.query.slug);
   const category = id === null ? undefined : findCategory(menu, id);
+  const group = category ? groupOfCategory(menu, category.id) : undefined;
 
   // Категорию могли скрыть или удалить в админке, а ссылка осталась
-  if (!category) {
+  if (!category || !group) {
     return (
       <Layout title={t('nothing_found')}>
         <AppHeader back title={t('menu')} />
@@ -36,15 +37,13 @@ export default function CategoryPage() {
     );
   }
 
-  const title = category.title[lang];
-  const list = dishesIn(menu, category.id);
-
   return (
-    <Layout title={title}>
-      <AppHeader back title={title} subtitle={countLabel(list.length, lang)} />
-      <CategoryChips active={String(category.id)} />
+    <Layout title={category.title[lang]}>
+      {/* Заголовок — раздел, активный чипс — категория: как «Завтраки» в макете */}
+      <AppHeader back title={groupTitle(group, lang)} />
+      <CategoryChips items={groupChips(group, lang)} active={String(category.id)} />
       <div className="pt-4">
-        <ProductGrid dishes={list} />
+        <ProductGrid dishes={dishesIn(menu, category.id)} />
       </div>
     </Layout>
   );

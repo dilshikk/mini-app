@@ -1,33 +1,32 @@
 import Link from 'next/link';
 
-import { useLang } from '@/context/lang';
-import { useMenu } from '@/context/menu';
-import { orderedCategories } from '@/lib/menu';
+import type { Chip } from '@/lib/menu-nav';
 
-type Props = { active: string };
+// Больше чипсов в несколько строк занимают пол-экрана — тогда одна строка с прокруткой
+const WRAP_LIMIT = 8;
 
-/** Горизонтальные чипсы: «Все» и категории меню. active — 'all' или id категории. */
-export default function CategoryChips({ active }: Props) {
-  const { lang, t } = useLang();
-  const menu = useMenu();
-  const chips = [
-    { key: 'all', href: '/catalog', label: t('all') },
-    ...orderedCategories(menu).map((c) => ({ key: String(c.id), href: `/catalog/${c.id}`, label: c.title[lang] })),
-  ];
+type Props = { items: Chip[]; active: string };
 
+/** Чипсы «Все» и категории раздела. active — key активного чипса. */
+export default function CategoryChips({ items, active }: Props) {
+  const wrap = items.length <= WRAP_LIMIT;
   return (
-    <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-      {chips.map((chip) => (
-        <Link
-          key={chip.key}
-          href={chip.href}
-          className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition ${
-            active === chip.key ? 'bg-cocoa text-white shadow-pop' : 'bg-white/80 text-cocoa-700 shadow-card'
-          }`}
-        >
-          {chip.label}
-        </Link>
-      ))}
+    <div className={wrap ? 'flex flex-wrap gap-2' : 'no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1'}>
+      {items.map((chip) => {
+        const isActive = chip.key === active;
+        return (
+          <Link
+            key={chip.key}
+            href={chip.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition ${
+              isActive ? 'border-navy bg-navy text-white' : 'border-navy-200 bg-white text-navy-700 hover:border-navy-300'
+            }`}
+          >
+            {chip.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 
 import { useLang } from '@/context/lang';
 
+/** Поле поиска. Ищет по Enter / кнопке «Найти» на клавиатуре. */
 export default function SearchBar({ initial = '', autoFocus = false }: { initial?: string; autoFocus?: boolean }) {
   const { t } = useLang();
   const router = useRouter();
@@ -16,20 +17,22 @@ export default function SearchBar({ initial = '', autoFocus = false }: { initial
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-card">
-      <Search className="h-5 w-5 shrink-0 text-cocoa-400" />
+    <form
+      onSubmit={onSubmit}
+      role="search"
+      className="flex items-center gap-2 rounded-xl border border-navy-200 bg-white px-3 transition focus-within:border-navy-400"
+    >
+      <Search className="h-4 w-4 shrink-0 text-navy-400" />
       <input
         type="search"
+        enterKeyHint="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={t('search_placeholder')}
         aria-label={t('search')}
         autoFocus={autoFocus}
-        className="min-w-0 flex-1 bg-transparent py-1 text-[15px] placeholder:text-cocoa-400"
+        className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] placeholder:text-navy-400"
       />
-      <button type="submit" className="rounded-xl bg-cocoa px-3 py-1.5 text-[13px] font-semibold text-white">
-        {t('search_btn')}
-      </button>
     </form>
   );
 }
