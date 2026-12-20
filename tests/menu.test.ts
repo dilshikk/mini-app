@@ -11,6 +11,7 @@ import {
   normalizeMenu,
   parseId,
   popularDishes,
+  relatedDishes,
   searchDishes,
 } from '@/lib/menu';
 
@@ -136,6 +137,35 @@ describe('popularDishes', () => {
   it('не больше limit', () => {
     assert.equal(popularDishes(menu, 2).length, 2);
     assert.deepEqual(popularDishes(menu, 0), []);
+  });
+});
+
+describe('relatedDishes', () => {
+  const menu = normalizeMenu(RAW, SITE);
+  const shurpa = menu.dishes[0];
+
+  it('без самого блюда и без повторов, сначала тот же раздел', () => {
+    for (const seed of [0, 0.1, 0.5, 0.9]) {
+      assert.deepEqual(relatedDishes(menu, shurpa, 10, seed).map((d) => d.id), [104, 102]);
+    }
+  });
+
+  it('одинаковый seed — одинаковая подборка, разные seed — разный порядок', () => {
+    const big = {
+      ...menu,
+      dishes: Array.from({ length: 20 }, (_, i) => ({ ...shurpa, id: 1000 + i })),
+    };
+    const first = big.dishes[0];
+    const a = relatedDishes(big, first, 6, 0.25).map((d) => d.id);
+    assert.deepEqual(relatedDishes(big, first, 6, 0.25).map((d) => d.id), a);
+    assert.equal(a.length, 6);
+    assert.ok(!a.includes(first.id));
+    const orders = new Set([0.1, 0.3, 0.5, 0.7, 0.9].map((s) => relatedDishes(big, first, 6, s).join()));
+    assert.ok(orders.size > 1);
+  });
+
+  it('не больше limit', () => {
+    assert.deepEqual(relatedDishes(menu, shurpa, 0, 0.5), []);
   });
 });
 

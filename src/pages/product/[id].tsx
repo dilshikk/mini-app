@@ -1,7 +1,7 @@
 import { PackageOpen, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 import AppHeader from '@/components/AppHeader';
 import DishBadges from '@/components/DishBadges';
@@ -31,9 +31,12 @@ export default function ProductPage() {
 
   const id = parseId(router.query.id);
   // Новый seed при открытии каждого блюда: подборка «Вам может понравиться» каждый раз другая,
-  // но не перемешивается при смене языка и других перерисовках.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const seed = useMemo(() => Math.random(), [id]);
+  // но не перемешивается при смене языка. Задаётся в эффекте, чтобы серверная и
+  // первая браузерная отрисовка совпадали.
+  const [seed, setSeed] = useState<number | null>(null);
+  useEffect(() => {
+    setSeed(Math.random());
+  }, [id]);
 
   if (!router.isReady) return null;
 
@@ -58,7 +61,7 @@ export default function ProductPage() {
   const category = findCategory(menu, dish.categoryId);
   const name = dish.name[lang];
   const desc = dish.desc[lang];
-  const related = relatedDishes(menu, dish, RELATED_COUNT, seed);
+  const related = seed === null ? [] : relatedDishes(menu, dish, RELATED_COUNT, seed);
 
   return (
     <Layout title={name}>
